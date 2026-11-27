@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Kamera QR - MI GUPPI</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 520px;
+      margin: 30px auto;
+      padding: 16px;
+      background: #f3f6f9;
+      color: #203040;
+    }
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #0001;
+    }
+    button {
+      padding: 12px 18px;
+      margin: 6px 4px 6px 0;
+      border: 0;
+      border-radius: 8px;
+      background: #176b45;
+      color: white;
+      font-size: 16px;
+    }
+    #status, #hasil {
+      margin-top: 14px;
+      overflow-wrap: anywhere;
+    }
+    #reader {
+      width: 100%;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>Uji Kamera QR</h2>
+    <p>MI GUPPI Bangunsari Pacitan</p>
+
+    <button onclick="mulaiKamera()">Buka Kamera</button>
+    <button onclick="hentikanKamera()">Tutup Kamera</button>
+
+    <div id="reader"></div>
+    <p id="status">Tekan tombol Buka Kamera.</p>
+    <div id="hasil"></div>
+  </div>
+
+  <script>
+    let pemindai = null;
+    let aktif = false;
+
+    async function mulaiKamera() {
+      const status = document.getElementById("status");
+      const hasil = document.getElementById("hasil");
+
+      if (!window.Html5Qrcode) {
+        status.textContent = "Library QR belum termuat. Periksa koneksi internet.";
+        return;
+      }
+
+      if (aktif) return;
+
+      try {
+        pemindai = new Html5Qrcode("reader");
+        status.textContent = "Meminta izin kamera...";
+
+        const kamera = await Html5Qrcode.getCameras();
+
+        if (!kamera || kamera.length === 0) {
+          status.textContent = "Kamera tidak ditemukan.";
+          return;
+        }
+
+        const pilihan = kamera.find(k =>
+          /back|rear|environment|belakang/i.test(k.label)
+        ) || kamera[0];
+
+        await pemindai.start(
+          pilihan.id,
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          async (teks) => {
+            hasil.textContent = "QR berhasil dibaca: " + teks;
+            status.textContent = "Pemindaian berhasil.";
+            await hentikanKamera();
+          }
+        );
+
+        aktif = true;
+        status.textContent = "Kamera aktif. Arahkan ke QR Code.";
+      } catch (error) {
+        status.textContent = "Kamera gagal dibuka: " + error;
+      }
+    }
+
+    async function hentikanKamera() {
+      if (pemindai && aktif) {
+        try {
+          await pemindai.stop();
+          pemindai.clear();
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      aktif = false;
+      pemindai = null;
+      document.getElementById("status").textContent =
+        "Kamera ditutup.";
+    }
+  </script>
+</body>
+</html>
