@@ -1,53 +1,279 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Absensi QR MI GUPPI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#072a1a">
+<title>Absensi QR MI GUPPI | Petugas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
-body{font-family:Arial;max-width:520px;margin:25px auto;padding:16px;background:#f3f6f9;color:#203040}
-.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0001}
-input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border-radius:8px;font-size:16px}
-input,select{border:1px solid #ccc}
-button{border:0;background:#176b45;color:white;cursor:pointer}
-button.secondary{background:#555}
-#reader{width:100%;margin-top:15px}
-#status,#hasil{margin-top:14px;overflow-wrap:anywhere}
-.hidden{display:none}
+:root{
+  --green:#147d45;--hutan:#072a1a;--hijau-900:#0b3d24;--hijau-700:#116b3b;--hijau-100:#e3f0e8;
+  --emas:#c9a227;--emas-terang:#f1d36b;--emas-lembut:#f8efcc;--bg:#eef3ef;--ink:#18251e;--muted:#5f6f65;
+  --line:#d9e4dd;--merah:#b42318;--merah-muda:#fdecea;--amber:#9a6b00;
+  --font-judul:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-isi:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  /* FOTO LATAR (opsional): --foto-latar:url('https://lh3.googleusercontent.com/d/ID_FILE_DRIVE'); */
+  --foto-latar:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font:15px/1.55 var(--font-isi);min-height:100vh;background-color:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23147d45' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M36 4l8 20 20 8-20 8-8 20-8-20-20-8 20-8z'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+.hidden{display:none!important}
+
+/* ===== Header ===== */
+header.topbar{
+  position:sticky;top:0;z-index:20;color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));
+  border-bottom:3px solid var(--emas);background:linear-gradient(110deg,var(--hutan),var(--hijau-700));box-shadow:0 6px 22px #072a1a40;
+}
+.topbar-in{max-width:520px;margin:auto;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 4px #0006)}
+.brand{flex:1;min-width:0}
+.brand h1{font:700 15.5px/1.2 var(--font-judul);margin:0;letter-spacing:.3px}
+.brand p{margin:2px 0 0;font-size:11px;opacity:.85;letter-spacing:.4px}
+.clock{font:600 16px var(--font-isi);font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
+.clock span{display:block;font-size:10.5px;font-weight:500;opacity:.85}
+
+main{max-width:520px;margin:16px auto 8px;padding:0 14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #0b3d2414;margin-bottom:14px;overflow:hidden}
+.pad{padding:20px}
+h2,h3{font-family:var(--font-judul);color:var(--hijau-900);margin:0}
+.muted{color:var(--muted);font-size:13px}
+
+/* ===== Input & tombol ===== */
+input,button{font:inherit;width:100%;padding:14px 15px;margin:6px 0;border-radius:13px;font-size:16px}
+input{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px #147d4522}
+button{border:0;background:linear-gradient(180deg,#17894c,var(--hijau-700));color:#fff;font-weight:700;cursor:pointer;
+  box-shadow:0 5px 14px #116b3b38;transition:filter .15s,transform .08s;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+button.secondary{background:var(--hijau-100);color:#145c36;box-shadow:none}
+
+/* ===== Login ===== */
+.hero{
+  position:relative;color:#fff;padding:26px 22px 92px;overflow:hidden;
+  background:
+    linear-gradient(180deg,#072a1ae8,#0f5a35d6),var(--foto-latar) center/cover no-repeat,linear-gradient(160deg,#072a1a,#1d7a4a);
+}
+.hero .logo-besar{width:78px;height:78px;filter:drop-shadow(0 5px 12px #0008)}
+.hero .kecil{margin:14px 0 2px;font-size:11.5px;letter-spacing:1.6px;opacity:.85;font-weight:600}
+.hero h2{color:#fff;font-size:24px;line-height:1.15}
+.hero .peran{display:inline-block;margin-top:10px;padding:4px 13px;border-radius:999px;background:var(--emas-terang);color:#4a3a00;font-size:12px;font-weight:700}
+.hero .matahari{position:absolute;right:22px;top:26px;width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle,#f1d36b 0 34%,#f1d36b66 36% 58%,#f1d36b00 72%)}
+.hero svg.ombak{position:absolute;left:0;bottom:0;width:200%;height:64px;animation:geser 20s linear infinite}
+.hero svg.ombak.b{height:50px;bottom:-5px;animation-duration:13s;animation-direction:reverse}
+.hero svg.bukit{position:absolute;left:0;bottom:30px;width:100%;height:60px}
+@keyframes geser{to{transform:translateX(-50%)}}
+.form-login{padding:8px 20px 22px;position:relative}
+.form-login h3{font-size:20px;margin-top:14px}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:84px}
+#togglePass{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 12px;font-size:12.5px;
+  background:var(--hijau-100);color:#145c36;box-shadow:none;border-radius:10px}
+#btnLogin{margin-top:14px;padding:15px;font-size:16.5px;position:relative}
+#loginMsg{min-height:24px;margin-top:8px;font-size:13.5px;font-weight:600}
+#loginBox.loading #btnLogin{pointer-events:none;filter:saturate(.6)}
+#loginBox.loading #btnLogin::after{content:"";position:absolute;right:18px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  border:3px solid #ffffff66;border-top-color:#fff;animation:putar .7s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+
+/* ===== Bilah petugas ===== */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px}
+#avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 18px var(--font-judul);color:#fff;
+  background:linear-gradient(140deg,var(--hijau-700),var(--hutan));border:3px solid var(--emas-terang)}
+.bar .info{flex:1;min-width:0}
+#namaPetugas{margin:0;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.bar .sub{font-size:12px;color:var(--muted)}
+.bar button{width:auto;margin:0;padding:10px 16px;font-size:13.5px}
+.bar .hitung{text-align:center;padding:4px 14px;border-radius:12px;background:var(--hijau-100);line-height:1.1}
+.bar .hitung b{display:block;font:700 22px var(--font-judul);color:var(--hijau-900);font-variant-numeric:tabular-nums}
+.bar .hitung span{font-size:10.5px;color:var(--muted)}
+
+/* ===== Pilihan masuk / pulang ===== */
+.mode-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.mode{margin:0;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:#3b4a41;
+  border:2px solid var(--line);box-shadow:none;font-size:14px;letter-spacing:.5px}
+.mode svg{width:26px;height:26px}
+.mode small{font-weight:500;font-size:11px;color:var(--muted)}
+.mode:hover{filter:none;background:#f6faf7}
+.mode.aktif[data-mode="MASUK"]{background:linear-gradient(180deg,#17894c,var(--hijau-700));color:#fff;border-color:var(--hijau-700);box-shadow:0 6px 16px #116b3b40}
+.mode.aktif[data-mode="PULANG"]{background:linear-gradient(180deg,#d9b13a,#a87f0f);color:#fff;border-color:#a87f0f;box-shadow:0 6px 16px #a87f0f40}
+.mode.aktif small{color:#ffffffd0}
+
+/* ===== Kamera ===== */
+.scan{padding:6px 16px 18px}
+.vf{position:relative;margin:0 auto;padding:14px;max-width:420px}
+.vf i{position:absolute;width:34px;height:34px;border:5px solid var(--emas);pointer-events:none;z-index:2}
+.vf i:nth-of-type(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.vf i:nth-of-type(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.vf i:nth-of-type(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.vf i:nth-of-type(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:14px}
+#reader{width:100%;margin-top:0;border-radius:10px;overflow:hidden;background:var(--hijau-900);min-height:250px;
+  display:flex;align-items:center;justify-content:center;position:relative}
+#reader:empty::before{content:"Kamera belum aktif";color:#a9cdb7;font-size:13px}
+#reader video{max-width:100%}
+.vf .garis{position:absolute;left:22px;right:22px;top:22px;height:3px;border-radius:3px;z-index:3;opacity:0;
+  background:linear-gradient(90deg,#f1d36b00,#f1d36b,#f1d36b00);box-shadow:0 0 14px #f1d36b}
+.vf.aktif .garis{opacity:1;animation:sapu 2.2s ease-in-out infinite alternate}
+@keyframes sapu{from{top:24px}to{top:calc(100% - 26px)}}
+.tombol-kamera{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:6px}
+.tombol-kamera button{margin:4px 0}
+
+/* ===== Status ===== */
+#status{margin-top:12px;padding:13px 14px 13px 46px;border-radius:14px;background:#f4f9f6;overflow-wrap:anywhere;position:relative;font-weight:600;font-size:14px;color:#2d3d34}
+#status::before{content:"i";position:absolute;left:12px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:#cfe3d6;color:#145c36;font:700 15px var(--font-judul)}
+#status.st-ok{background:#e6f6ec;color:#0f6b38}#status.st-ok::before{content:"\2713";background:var(--green);color:#fff}
+#status.st-err{background:var(--merah-muda);color:var(--merah)}#status.st-err::before{content:"!";background:var(--merah);color:#fff}
+#status.st-scan{background:#fff6dc;color:#6b5400}#status.st-scan::before{content:"";background:var(--emas);animation:denyut 1.2s ease-in-out infinite}
+#status.st-load{background:#eaf1fb;color:#1f4e8c}
+#status.st-load::before{content:"";background:none;border:3px solid #b9cdea;border-top-color:#1f4e8c;animation:putar .7s linear infinite}
+@keyframes denyut{50%{transform:scale(.7);opacity:.6}}
+#loginMsg.st-err{color:var(--merah)}#loginMsg.st-ok{color:#0f6b38}#loginMsg.st-load{color:#1f4e8c}
+
+/* ===== Hasil scan ===== */
+#kartuHasil{margin:0 16px 16px;border:1px solid #bfe0cb;border-left:6px solid var(--green);border-radius:16px;
+  background:linear-gradient(90deg,#eef9f2,#fff);padding:16px 70px 16px 16px;position:relative;animation:masuk .35s ease-out}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}}
+#kartuHasil::after{content:"\2713";position:absolute;right:16px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;background:var(--green);color:#fff;font-size:22px;font-weight:700}
+#kartuHasil .nama{font:700 20px/1.2 var(--font-judul);color:var(--hijau-900);overflow-wrap:anywhere}
+#kartuHasil .detail{margin-top:4px;font-size:13.5px;color:#3b4a41;overflow-wrap:anywhere}
+#kartuHasil .pil{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#d8f0e1;color:#0f6b38;font-weight:700;font-size:12px}
+#kartuHasil .pil.telat{background:var(--emas-lembut);color:var(--amber)}
+#kartuHasil .jenis{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+
+/* ===== Riwayat ===== */
+.riwayat{padding:18px 18px 8px}
+.riwayat h3{font-size:16px;margin-bottom:6px}
+.riwayat ol{list-style:none;margin:0;padding:0}
+.riwayat li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.riwayat li:last-child{border-bottom:0}
+.riwayat .no{width:26px;height:26px;border-radius:50%;background:var(--hijau-100);color:#145c36;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.riwayat .isi{flex:1;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.riwayat .isi small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.riwayat .wkt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.riwayat .kosong{color:var(--muted);font-size:13px;padding:8px 0 14px}
+
+footer{max-width:520px;margin:6px auto 26px;padding:0 14px;text-align:center;color:var(--muted);font-size:11.5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+
+<!-- Lambang sekolah (SVG buatan; ganti dengan logo resmi bila sudah ada) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lambang" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="57" fill="#0b3d24" stroke="#c9a227" stroke-width="4"/>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="#c9a227" stroke-width="1.2" stroke-dasharray="2 4"/>
+      <path d="M72 22a17 17 0 1 0 0 30a14 14 0 1 1 0-30z" fill="#f1d36b"/>
+      <path d="M78 30l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6-4.1-3.9 5.6-.7z" fill="#f1d36b" transform="translate(2 -2) scale(.9)"/>
+      <path d="M60 62c-9-6-22-7-34-4v33c12-3 25-2 34 4z" fill="#fff"/>
+      <path d="M60 62c9-6 22-7 34-4v33c-12-3-25-2-34 4z" fill="#e3f0e8"/>
+      <path d="M60 62v33" stroke="#147d45" stroke-width="2"/>
+      <path d="M33 68c7-1.5 14-.8 22 2M33 76c7-1.5 14-.8 22 2M65 70c8-2.8 15-3.5 22-2M65 78c8-2.8 15-3.5 22-2" stroke="#9cc7ab" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M60 62V50" stroke="#7fd19b" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M60 54c-1-6-6-8-11-7 1 5 5 8 11 7zM60 51c1-6 6-8 11-7-1 5-5 8-11 7z" fill="#7fd19b"/>
+      <text x="60" y="110" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="11" fill="#f1d36b" letter-spacing="2">MI GUPPI</text>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <svg class="logo" role="img" aria-label="Lambang MI Guppi Bangunsari"><use href="#lambang"/></svg>
+    <div class="brand"><h1>MI GUPPI BANGUNSARI</h1><p>SISTEM ABSENSI DIGITAL</p></div>
+    <div class="clock" aria-hidden="true"><b id="jamSekarang">--:--</b><span id="tanggalSekarang"></span></div>
+  </div>
+</header>
+
+<main>
 <div class="panel">
-<h2>Absensi QR MI GUPPI</h2>
-<p>MI GUPPI Bangunsari Pacitan</p>
 
-<div id="loginBox">
-<h3>Login Petugas</h3>
-<input id="username" placeholder="Username petugas">
-<input id="password" type="password" placeholder="Password">
-<button onclick="masuk()">Login</button>
-</div>
+  <!-- ===== LOGIN PETUGAS ===== -->
+  <div id="loginBox">
+    <div class="hero">
+      <div class="matahari" aria-hidden="true"></div>
+      <svg class="logo-besar" role="img" aria-label="Lambang sekolah"><use href="#lambang"/></svg>
+      <div class="kecil">MI GUPPI BANGUNSARI PACITAN</div>
+      <h2>Absensi QR Code</h2>
+      <span class="peran">Khusus Petugas</span>
+      <svg class="bukit" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 38C40 14 80 8 130 28s80 14 130-8 90-14 140 6V60H0z" fill="#052014" fill-opacity=".6"/>
+      </svg>
+      <svg class="ombak b" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24q150-26 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V60H0z" fill="#1d7a4a" fill-opacity=".85"/></svg>
+      <svg class="ombak" viewBox="0 0 2400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q150-30 300 0t300 0t300 0t300 0t300 0t300 0t300 0t300 0V70H0z" fill="#fff"/></svg>
+    </div>
+    <div class="form-login">
+      <h3>Login Petugas</h3>
+      <p class="muted" style="margin:2px 0 8px">Gunakan akun petugas dari administrator.</p>
+      <input id="username" placeholder="Username petugas" autocomplete="username" autocapitalize="none">
+      <div class="pass-wrap">
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+        <button type="button" id="togglePass" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
+      </div>
+      <button id="btnLogin" onclick="masuk()">Login</button>
+      <div id="loginMsg" aria-live="polite"></div>
+    </div>
+  </div>
 
-<div id="appBox" class="hidden">
-<p id="namaPetugas"></p>
-<label>Jenis absensi</label>
-<select id="sessionType">
-<option value="MASUK">Masuk</option>
-<option value="PULANG">Pulang</option>
-</select>
-<button onclick="mulaiKamera()">Buka Kamera</button>
-<button class="secondary" onclick="hentikanKamera()">Tutup Kamera</button>
-<div id="reader"></div>
-<div id="status">Silakan mulai pemindaian.</div>
-<div id="hasil"></div>
-<button class="secondary" onclick="keluar()">Logout</button>
+  <!-- ===== HALAMAN SETELAH LOGIN ===== -->
+  <div id="appBox" class="hidden">
+    <div class="bar">
+      <div id="avatar" aria-hidden="true">?</div>
+      <div class="info"><p id="namaPetugas"></p><div class="sub">Petugas Absensi</div></div>
+      <div class="hitung"><b id="jumlahScan">0</b><span>scan sesi ini</span></div>
+      <button class="secondary" onclick="keluar()">Logout</button>
+    </div>
+
+    <input type="hidden" id="sessionType" value="MASUK">
+    <div class="mode-wrap">
+      <button type="button" class="mode aktif" data-mode="MASUK">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
+        ABSEN MASUK<small>Kedatangan siswa</small>
+      </button>
+      <button type="button" class="mode" data-mode="PULANG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H10"/></svg>
+        ABSEN PULANG<small>Kepulangan siswa</small>
+      </button>
+    </div>
+
+    <div class="scan">
+      <div class="vf" id="vf"><i></i><i></i><i></i><i></i><b class="garis"></b><div id="reader"></div></div>
+      <div class="tombol-kamera">
+        <button onclick="mulaiKamera()">Buka Kamera</button>
+        <button class="secondary" onclick="hentikanKamera()">Tutup Kamera</button>
+      </div>
+      <div id="status" aria-live="polite">Silakan mulai pemindaian.</div>
+    </div>
+
+    <div id="kartuHasil" class="hidden" aria-live="polite"></div>
+    <div id="hasil" class="hidden"></div>
+
+    <div class="riwayat" style="border-top:1px solid var(--line)">
+      <h3>Scan terakhir</h3>
+      <ol id="riwayatList"></ol>
+      <div id="riwayatKosong" class="kosong">Belum ada siswa yang dipindai.</div>
+    </div>
+  </div>
+
 </div>
-</div>
+</main>
+<footer>&copy; MI Guppi Bangunsari Pacitan &middot; Halaman khusus petugas</footer>
 
 <iframe name="hasilKirim" id="hasilKirim" class="hidden"></iframe>
 
+<!-- ===== JAVASCRIPT INTI: isi tidak diubah dari kode asli ===== -->
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbwM1j8me0UZ5StZt7hm-1RAQnH3MsEMAjD1rC61QyDTH33pDZZiBiF6gPBOT6fmvz-S/exec";
 const CHANNEL = "MI_GUPPI_ABSENSI";
@@ -228,6 +454,100 @@ async function keluar() {
 function statusTeks(teks) {
   document.getElementById("status").textContent = teks;
 }
+</script>
+
+<!-- ===== TAMBAHAN TAMPILAN SAJA (hanya mengamati tampilan, tidak mengubah fungsi inti) ===== -->
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function amati(el,fn){ if(el) new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true}); }
+
+  // Jam dan tanggal
+  function tick(){
+    var n=new Date();
+    $('jamSekarang').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+    $('tanggalSekarang').textContent=n.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+  }
+  tick(); setInterval(tick,30000);
+
+  // Enter di kolom login
+  ['username','password'].forEach(function(id){
+    $(id).addEventListener('keydown',function(e){ if(e.key==='Enter') masuk(); });
+  });
+  // Lihat/sembunyikan password
+  $('togglePass').addEventListener('click',function(){
+    var p=$('password'), tampil=p.type==='password';
+    p.type=tampil?'text':'password'; this.textContent=tampil?'Sembunyi':'Lihat';
+  });
+
+  // Pilihan ABSEN MASUK / PULANG (mengisi #sessionType yang dibaca mulaiKamera)
+  var tombolMode=document.querySelectorAll('.mode');
+  tombolMode.forEach(function(b){
+    b.addEventListener('click',function(){
+      $('sessionType').value=b.getAttribute('data-mode');
+      tombolMode.forEach(function(x){x.classList.toggle('aktif',x===b);});
+    });
+  });
+
+  // Status: warna, ikon, animasi garis pemindai, dan cermin ke layar login
+  function jenis(t){
+    if(/gagal|tidak ditemukan|belum termuat|tidak merespons/i.test(t)) return 'err';
+    if(/^Kamera aktif/i.test(t)) return 'scan';
+    if(/berhasil/i.test(t)) return 'ok';
+    if(/^(Sedang|Meminta|Mengirim|QR terbaca)/i.test(t)) return 'load';
+    return 'info';
+  }
+  function tandai(){
+    var t=$('status').textContent, k=jenis(t);
+    $('status').className='st-'+k;
+    $('vf').classList.toggle('aktif',k==='scan');
+    $('loginBox').classList.toggle('loading',/^Sedang login/i.test(t));
+    if(!$('loginBox').classList.contains('hidden')){
+      var m=$('loginMsg'); m.textContent=t; m.className='st-'+k;
+    }
+  }
+  amati($('status'),tandai); tandai();
+
+  // Avatar dari nama petugas
+  amati($('namaPetugas'),function(){
+    var n=$('namaPetugas').textContent.replace(/^Petugas:\s*/,'').trim();
+    $('avatar').textContent=n?n.charAt(0).toUpperCase():'?';
+  });
+
+  // Kartu hasil scan + riwayat (membaca teks "Berhasil: {...}" dari #hasil)
+  var riwayat=[], jumlah=0;
+  function gambarRiwayat(){
+    $('jumlahScan').textContent=jumlah;
+    $('riwayatKosong').classList.toggle('hidden',riwayat.length>0);
+    $('riwayatList').innerHTML=riwayat.slice(0,6).map(function(r,i){
+      return '<li><span class="no">'+(jumlah-i)+'</span><div class="isi">'+h(r.nama)+'<small>'+h(r.kelas?r.kelas+' · ':'')+h(r.mode)+(r.status?' · '+h(r.status):'')+'</small></div><span class="wkt">'+h(r.waktu)+'</span></li>';
+    }).join('');
+  }
+  function bacaHasil(){
+    var t=$('hasil').textContent, kartu=$('kartuHasil');
+    if(!t){ kartu.classList.add('hidden'); riwayat=[]; jumlah=0; gambarRiwayat(); return; }
+    var d=null;
+    if(t.indexOf('Berhasil: ')===0){ try{ d=JSON.parse(t.slice(10)); }catch(e){} }
+    if(d===null){ kartu.classList.add('hidden'); return; }
+    if(typeof d!=='object'){ d={status:String(d)}; }
+    var nama=d.name||d.nama||d.studentName||'', nis=d.nis||'', kelas=d.className||d.kelas||'',
+        waktu=d.time||d.waktu||new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'),
+        status=d.status||'', mode=$('sessionType').value==='PULANG'?'Pulang':'Masuk';
+    var isi='<div class="jenis">ABSEN '+mode.toUpperCase()+'</div>';
+    if(nama){
+      isi+='<div class="nama">'+h(nama)+'</div><div class="detail">'+h([nis,kelas].filter(Boolean).join(' · '))+(waktu?'<br>Pukul '+h(waktu):'')+'</div>';
+      if(status) isi+='<span class="pil'+(/terlambat|telat/i.test(status)?' telat':'')+'">'+h(status)+'</span>';
+    }else{
+      isi+='<div class="detail">'+Object.keys(d).map(function(k){return h(k)+': '+h(d[k]);}).join('<br>')+'</div>';
+    }
+    kartu.innerHTML=isi; kartu.classList.remove('hidden');
+    jumlah++; riwayat.unshift({nama:nama||'Absensi tercatat',kelas:kelas,status:status,waktu:waktu,mode:mode}); gambarRiwayat();
+    if(navigator.vibrate){ try{ navigator.vibrate(120); }catch(e){} }
+  }
+  amati($('hasil'),bacaHasil);
+  gambarRiwayat();
+})();
 </script>
 </body>
 </html>
