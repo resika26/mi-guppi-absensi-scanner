@@ -1,118 +1,233 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Uji Kamera QR - MI GUPPI</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 520px;
-      margin: 30px auto;
-      padding: 16px;
-      background: #f3f6f9;
-      color: #203040;
-    }
-    .panel {
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px #0001;
-    }
-    button {
-      padding: 12px 18px;
-      margin: 6px 4px 6px 0;
-      border: 0;
-      border-radius: 8px;
-      background: #176b45;
-      color: white;
-      font-size: 16px;
-    }
-    #status, #hasil {
-      margin-top: 14px;
-      overflow-wrap: anywhere;
-    }
-    #reader {
-      width: 100%;
-      margin-top: 16px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absensi QR MI GUPPI</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body{font-family:Arial;max-width:520px;margin:25px auto;padding:16px;background:#f3f6f9;color:#203040}
+.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0001}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:7px 0;border-radius:8px;font-size:16px}
+input,select{border:1px solid #ccc}
+button{border:0;background:#176b45;color:white;cursor:pointer}
+button.secondary{background:#555}
+#reader{width:100%;margin-top:15px}
+#status,#hasil{margin-top:14px;overflow-wrap:anywhere}
+.hidden{display:none}
+</style>
 </head>
 <body>
-  <div class="panel">
-    <h2>Uji Kamera QR</h2>
-    <p>MI GUPPI Bangunsari Pacitan</p>
+<div class="panel">
+<h2>Absensi QR MI GUPPI</h2>
+<p>MI GUPPI Bangunsari Pacitan</p>
 
-    <button onclick="mulaiKamera()">Buka Kamera</button>
-    <button onclick="hentikanKamera()">Tutup Kamera</button>
+<div id="loginBox">
+<h3>Login Petugas</h3>
+<input id="username" placeholder="Username petugas">
+<input id="password" type="password" placeholder="Password">
+<button onclick="masuk()">Login</button>
+</div>
 
-    <div id="reader"></div>
-    <p id="status">Tekan tombol Buka Kamera.</p>
-    <div id="hasil"></div>
-  </div>
+<div id="appBox" class="hidden">
+<p id="namaPetugas"></p>
+<label>Jenis absensi</label>
+<select id="sessionType">
+<option value="MASUK">Masuk</option>
+<option value="PULANG">Pulang</option>
+</select>
+<button onclick="mulaiKamera()">Buka Kamera</button>
+<button class="secondary" onclick="hentikanKamera()">Tutup Kamera</button>
+<div id="reader"></div>
+<div id="status">Silakan mulai pemindaian.</div>
+<div id="hasil"></div>
+<button class="secondary" onclick="keluar()">Logout</button>
+</div>
+</div>
 
-  <script>
-    let pemindai = null;
-    let aktif = false;
+<iframe name="hasilKirim" id="hasilKirim" class="hidden"></iframe>
 
-    async function mulaiKamera() {
-      const status = document.getElementById("status");
-      const hasil = document.getElementById("hasil");
+<script>
+const GAS_URL = "GANTI_DENGAN_URL_WEB_APP_ANDA";
+const CHANNEL = "MI_GUPPI_ABSENSI";
 
-      if (!window.Html5Qrcode) {
-        status.textContent = "Library QR belum termuat. Periksa koneksi internet.";
-        return;
+let token = "";
+let petugas = null;
+let pemindai = null;
+let aktif = false;
+let sedangKirim = false;
+const pending = {};
+
+function kirim(data) {
+  return new Promise((resolve,reject) => {
+    const id = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    data.requestId = id;
+
+    pending[id] = {resolve,reject};
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = GAS_URL;
+    form.target = "hasilKirim";
+    form.style.display = "none";
+
+    Object.keys(data).forEach(key => {
+      const input = document.createElement("input");
+      input.name = key;
+      input.value = data[key];
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+
+    setTimeout(() => {
+      if (pending[id]) {
+        delete pending[id];
+        reject(new Error("Server tidak merespons. Periksa URL dan deployment."));
       }
+    },20000);
+  });
+}
 
-      if (aktif) return;
+window.addEventListener("message", event => {
+  if (event.source !== document.getElementById("hasilKirim").contentWindow) return;
 
-      try {
-        pemindai = new Html5Qrcode("reader");
-        status.textContent = "Meminta izin kamera...";
+  const msg = event.data;
+  if (!msg || msg.channel !== CHANNEL || !msg.requestId) return;
 
-        const kamera = await Html5Qrcode.getCameras();
+  const item = pending[msg.requestId];
+  if (!item) return;
 
-        if (!kamera || kamera.length === 0) {
-          status.textContent = "Kamera tidak ditemukan.";
-          return;
-        }
+  delete pending[msg.requestId];
 
-        const pilihan = kamera.find(k =>
-          /back|rear|environment|belakang/i.test(k.label)
-        ) || kamera[0];
+  if (msg.success) item.resolve(msg.data);
+  else item.reject(new Error(msg.message || "Permintaan gagal"));
+});
 
-        await pemindai.start(
-          pilihan.id,
-          { fps: 10, qrbox: { width: 230, height: 230 } },
-          async (teks) => {
-            hasil.textContent = "QR berhasil dibaca: " + teks;
-            status.textContent = "Pemindaian berhasil.";
-            await hentikanKamera();
-          }
-        );
+async function masuk() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
 
-        aktif = true;
-        status.textContent = "Kamera aktif. Arahkan ke QR Code.";
-      } catch (error) {
-        status.textContent = "Kamera gagal dibuka: " + error;
-      }
-    }
+  if (!username || !password) {
+    alert("Isi username dan password.");
+    return;
+  }
 
-    async function hentikanKamera() {
-      if (pemindai && aktif) {
+  try {
+    statusTeks("Sedang login...");
+    const hasil = await kirim({
+      action:"login",
+      username,
+      password
+    });
+
+    token = hasil.token;
+    petugas = hasil;
+
+    document.getElementById("namaPetugas").textContent =
+      "Petugas: " + (hasil.name || hasil.username);
+
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("appBox").classList.remove("hidden");
+    document.getElementById("password").value = "";
+    statusTeks("Login berhasil. Silakan mulai scan.");
+  } catch(e) {
+    statusTeks("Login gagal: " + e.message);
+  }
+}
+
+async function mulaiKamera() {
+  if (!token) return;
+
+  if (!window.Html5Qrcode) {
+    statusTeks("Library QR belum termuat.");
+    return;
+  }
+
+  if (aktif) return;
+
+  try {
+    pemindai = new Html5Qrcode("reader");
+    statusTeks("Meminta izin kamera...");
+
+    const kamera = await Html5Qrcode.getCameras();
+    if (!kamera.length) throw new Error("Kamera tidak ditemukan.");
+
+    const pilihan = kamera.find(k =>
+      /back|rear|environment|belakang/i.test(k.label)
+    ) || kamera[0];
+
+    await pemindai.start(
+      pilihan.id,
+      {fps:10,qrbox:{width:230,height:230}},
+      async teks => {
+        if (sedangKirim) return;
+        sedangKirim = true;
+
+        await hentikanKamera();
+
         try {
-          await pemindai.stop();
-          pemindai.clear();
-        } catch (error) {
-          console.log(error);
+          statusTeks("QR terbaca. Mengirim absensi...");
+          const hasil = await kirim({
+            action:"scan",
+            token,
+            qrToken:teks,
+            sessionType:document.getElementById("sessionType").value
+          });
+
+          document.getElementById("hasil").textContent =
+            "Berhasil: " + JSON.stringify(hasil);
+
+          statusTeks("Absensi berhasil dicatat.");
+        } catch(e) {
+          statusTeks("Gagal mencatat: " + e.message);
         }
+
+        sedangKirim = false;
       }
-      aktif = false;
-      pemindai = null;
-      document.getElementById("status").textContent =
-        "Kamera ditutup.";
-    }
-  </script>
+    );
+
+    aktif = true;
+    statusTeks("Kamera aktif. Arahkan ke QR siswa.");
+  } catch(e) {
+    statusTeks("Kamera gagal dibuka: " + e.message);
+    aktif = false;
+  }
+}
+
+async function hentikanKamera() {
+  if (pemindai && aktif) {
+    try {
+      await pemindai.stop();
+      pemindai.clear();
+    } catch(e) {}
+  }
+  aktif = false;
+  pemindai = null;
+}
+
+async function keluar() {
+  await hentikanKamera();
+
+  try {
+    await kirim({action:"logout",token});
+  } catch(e) {}
+
+  token = "";
+  petugas = null;
+
+  document.getElementById("appBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("hasil").textContent = "";
+  statusTeks("Anda sudah logout.");
+}
+
+function statusTeks(teks) {
+  document.getElementById("status").textContent = teks;
+}
+</script>
 </body>
 </html>
